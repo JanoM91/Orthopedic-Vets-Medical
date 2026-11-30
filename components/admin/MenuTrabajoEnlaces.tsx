@@ -3,9 +3,11 @@
 import { Link, useNav, useWindowInfo } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import React, { useEffect } from 'react'
+import type { Modo } from '../../lib/modoPanel'
+import SelectorModo from './SelectorModo'
 
 export type EnlaceTrabajo = {
-  clave: 'hoy' | 'agenda' | 'estetica' | 'pacientes' | 'mostrador' | 'farmacia' | 'finanzas'
+  clave: 'hoy' | 'agenda' | 'estetica' | 'pacientes' | 'mostrador' | 'farmacia' | 'finanzas' | 'hospital' | 'resumen' | 'configuracion'
   texto: string
   href: string
   /** Alertas abiertas de farmacia (solo se muestra si hay). */
@@ -55,6 +57,26 @@ const TRAZOS: Record<EnlaceTrabajo['clave'], React.ReactNode> = {
     </>
   ),
   finanzas: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  hospital: (
+    <>
+      <path d="M3 20V9l9-5 9 5v11" />
+      <path d="M10 14h4M12 12v4M3 20h18" />
+    </>
+  ),
+  resumen: (
+    <>
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+    </>
+  ),
+  configuracion: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
+    </>
+  ),
 }
 
 /** ¿La ruta actual cae dentro de `href` (mismo segmento, no solo mismo prefijo)? */
@@ -145,19 +167,23 @@ function useMenuEnLaptop() {
  * /admin/farmacia/vender gana «Mostrador» sobre «Farmacia». «Hoy» solo se
  * marca en el tablero mismo.
  */
-export default function MenuTrabajoEnlaces({ enlaces, rutaAdmin }: { enlaces: EnlaceTrabajo[]; rutaAdmin: string }) {
+export default function MenuTrabajoEnlaces({ enlaces, rutaAdmin, modo = null, conSelector = false }: { enlaces: EnlaceTrabajo[]; rutaAdmin: string; modo?: Modo | null; conSelector?: boolean }) {
   useMenuEnLaptop()
   useRielUsable()
   const ruta = (usePathname() || '').replace(/\/+$/, '') || '/'
   const raiz = rutaAdmin.replace(/\/+$/, '')
   let activo: EnlaceTrabajo | null = null
   for (const e of enlaces) {
-    const coincide = e.clave === 'hoy' ? ruta === raiz : dentro(ruta, e.href)
+    const coincide = e.clave === 'hoy' || e.clave === 'resumen' ? ruta === raiz : dentro(ruta, e.href)
     if (coincide && (!activo || e.href.length > activo.href.length)) activo = e
   }
   return (
     <nav className="mx-trabajo" aria-label="Trabajo">
-      <div className="mx-nav-etiqueta">Trabajo</div>
+      {/* Con modos, los grupos de catálogos de Payload salen del menú: viven en Configuración.
+          Va como <style> en el HTML del servidor para que no parpadeen al cargar. */}
+      {modo && <style>{'aside.nav .nav-group{display:none}'}</style>}
+      <div className="mx-nav-etiqueta">{modo === 'consulta' ? 'Consulta' : modo === 'negocio' ? 'Negocio' : 'Trabajo'}</div>
+      {modo && conSelector && <SelectorModo modo={modo} rutaAdmin={rutaAdmin} compacto />}
       {enlaces.map((e) => {
         const on = activo?.clave === e.clave
         return (

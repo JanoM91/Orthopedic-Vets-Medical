@@ -159,3 +159,12 @@ Un paquete se cobra una vez y se va usando (por ejemplo, 10 sesiones de rehabili
 6. **Seguimiento**: «Lo que marcó el tutor» muestra qué ejercicios hizo cada día.
 7. **Terminar**: «Terminar plan» con un resumen para el tutor.
 
+## Modos Consulta y Negocio (dueño y médicos)
+
+- Arriba del menú (y en el inicio) está el botón **Consulta | Negocio**. Solo lo ve quien atiende pacientes y además ve el negocio.
+- **Consulta**: Mi día, Agenda, Pacientes y Hospital y rehabilitación. Sin dinero ni farmacia en el inicio.
+- **Negocio**: el resumen de la clínica y la farmacia (Hoy, 7 días o Este mes), Finanzas, Farmacia y Mostrador, con «Requiere una decisión».
+- El aparato recuerda el modo que elegiste.
+- Los catálogos (servicios, productos, usuarios, etc.) están en **Configuración**, al final del menú.
+- Para un socio: en Sistema → Roles usa el rol **Socio** (si tu instalación ya tenía roles, créalo con: Finanzas «ver todos» y saldos/utilidad sin registrar; Farmacia «reportes» y «ver costos»; sin Clínica).
+

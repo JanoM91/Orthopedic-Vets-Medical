@@ -21,6 +21,10 @@ import { esSoloCaptura, permisosDe, usaClinica, usaFarmacia, usaFinanzas } from 
 import { puestaAPunto } from '../../lib/puestaAPunto'
 import { fechaLarga } from '../../lib/whatsapp'
 import { AgendaDeHoy, type FilaAgenda } from './TableroAgenda'
+import { COOKIE_MODO, estadoModo } from '../../lib/modoPanel'
+import { PERIODOS, resumenNegocio, type Periodo } from '../../lib/negocio'
+import Negocio from './Negocio'
+import SelectorModo from './SelectorModo'
 
 /**
  * Tablero «Hoy» (Versión A, fase 2, nov-2026). Reemplaza el tablero de fábrica
@@ -62,24 +66,42 @@ async function intentar<T>(fn: () => Promise<T>): Promise<{ ok: true; datos: T }
   }
 }
 
-export default async function Tablero({ initPageResult }: AdminViewServerProps) {
+export default async function Tablero({ initPageResult, searchParams }: AdminViewServerProps & { searchParams?: Record<string, string | string[] | undefined> }) {
   const req = initPageResult.req as PayloadRequest
   const rutaAdmin = req.payload.config.routes.admin || '/admin'
   if (!req.user || (req.user as { collection?: string }).collection !== 'users') return null
 
   const [p, modulos] = await Promise.all([permisosDe(req), leerModulos(req.payload)])
-  const conFarmacia = modulos.farmacia && usaFarmacia(p)
+  const conFarmaciaRol = modulos.farmacia && usaFarmacia(p)
   /* Las dos redirecciones de la antigua Bienvenida: quien solo captura va a Finanzas;
      quien no entra al panel ni usa Finanzas pero sí la farmacia (vendedor, repartidor), a Farmacia. */
-  if (esSoloCaptura(p)) redirect(`${rutaAdmin}/finanzas`)
-  if (!p.panel && !usaFinanzas(p) && conFarmacia) redirect(`${rutaAdmin}/farmacia`)
+  /* Modos (UX del médico, fase 1): Consulta o Negocio según la cookie y el rol. */
+  const { modo, disponibles } = estadoModo(p, modulos, initPageResult.cookies?.get(COOKIE_MODO))
+  const conSelector = disponibles.length > 1
+  const persona0 = req.user as { email?: string; name?: string }
+  const nombre0 = persona0.name?.trim().split(' ')[0] || persona0.email?.split('@')[0] || ''
+  if (modo === 'negocio') {
+    const pedido = typeof searchParams?.periodo === 'string' ? searchParams.periodo : ''
+    const periodo: Periodo = (PERIODOS as string[]).includes(pedido) ? (pedido as Periodo) : 'semana'
+    const r = await resumenNegocio(req, p, modulos, periodo)
+    return (
+      <Gutter>
+        <Negocio r={r} rutaAdmin={rutaAdmin} nombre={nombre0} modos={conSelector} />
+      </Gutter>
+    )
+  }
+  const enConsulta = modo === 'consulta'
+  if (esSoloCaptura(p) && !enConsulta) redirect(`${rutaAdmin}/finanzas`)
+  if (!p.panel && !usaFinanzas(p) && conFarmaciaRol && !modo) redirect(`${rutaAdmin}/farmacia`)
 
   const conAgenda = modulos.clinica && p.clinica.agenda
   const conPacientes = modulos.clinica && usaClinica(p)
-  const conFinanzas = usaFinanzas(p)
+  /* En modo Consulta no se mezclan dinero ni farmacia: eso vive en Negocio. */
+  const conFinanzas = usaFinanzas(p) && !enConsulta
+  const conFarmacia = conFarmaciaRol && !enConsulta
   const conEstetica = modulos.clinica && modulos.estetica && p.clinica.estetica
   /* La estilista (estética sin agenda, Finanzas ni farmacia) trabaja en su tablero. */
-  if (conEstetica && !conAgenda && !conFinanzas && !conFarmacia) redirect(`${rutaAdmin}/clinica/estetica`)
+  if (conEstetica && !conAgenda && !conFinanzas && !conFarmacia && !enConsulta) redirect(`${rutaAdmin}/clinica/estetica`)
   const conPlanes = conFarmacia && modulos.tienda && p.farmacia.vender
 
   const conHospital = modulos.clinica && (p.clinica.verExpediente || p.clinica.agenda)
@@ -230,11 +252,12 @@ export default async function Tablero({ initPageResult }: AdminViewServerProps) 
               {saludoSegunHora(ahora)}
               {nombre ? `, ${nombre}` : ''}
             </p>
-            <h1 className="fz-h1">Hoy</h1>
+            <h1 className="fz-h1">{enConsulta ? 'Mi día' : 'Hoy'}</h1>
             <p className="fz-tenue fz-chico hoy__bajada">{bajada.charAt(0).toUpperCase() + bajada.slice(1)}</p>
           </div>
-          {(conFarmacia && p.farmacia.vender) || conAgenda ? (
+          {(conFarmacia && p.farmacia.vender) || conAgenda || conSelector ? (
             <div className="fz-acciones-fin">
+              {conSelector && modo && <SelectorModo modo={modo} rutaAdmin={rutaAdmin} />}
               {conFarmacia && p.farmacia.vender && (
                 <Link className="fz-btn fz-btn--claro" href={`${base.farmacia}/vender`}>
                   Mostrador

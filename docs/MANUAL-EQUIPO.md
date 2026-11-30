@@ -35,7 +35,12 @@ Arriba del menú está **Trabajo**: Hoy, Agenda, Estética, Pacientes, Mostrador
 
 ## Médicos
 
-- **Expediente** (Clínica → mascota): arriba, los botones de lo que haces con el paciente enfrente: **WhatsApp** al tutor, **Receta**, **Nueva cita**, **Editar datos** y **+ Nueva nota**. «De un vistazo» resume cartilla (en rojo si hay un refuerzo vencido, con «Programar refuerzo»), último peso y cómo cambió, última nota y próxima cita. Las pestañas (resumen, cartilla, peso, notas, recetas, documentos, citas) cambian sin recargar y la dirección guarda dónde estás: «Atrás» regresa a la pestaña anterior y puedes compartir la liga a una pestaña.
+- **Expediente** (Clínica → mascota): arriba, los botones de lo que haces con el paciente enfrente: **WhatsApp** al tutor, **Nueva cita** y **Editar datos**. Abajo, 4 pestañas:
+  - **Consulta de hoy** (médicos): la nota al centro, «De un vistazo» a un lado y «Al terminar» al otro (ver abajo).
+  - **Historia**: resumen, notas clínicas, peso, recetas, citas, paquetes y cirugía.
+  - **Cartilla** y **Documentos**.
+
+  La dirección guarda dónde estás: «Atrás» regresa a la pestaña anterior y puedes compartir la liga a una pestaña.
 - **Notas SOAP**: el motivo se elige con un toque entre los frecuentes (primero los que ya usaste con esa mascota) o se escribe. Cada sección dice qué va ahí: **S** lo que cuenta el tutor, **O** lo que observas y mides, **A** tu análisis, **P** el plan. Escribe y **firma**. Firmada ya no cambia; para corregir, agrega una adenda.
 - **Recetas** (pestaña Recetas → «Emitir receta»): elige el producto o escribe el principio activo, la dosis, la frecuencia, la duración, los surtidos y la vigencia. El peso vigente se pone solo; **la dosis la escribes tú** (el sistema nunca la sugiere). Grupo I exige el folio de receta cuantificada. «Firmar y emitir» exige tu cédula en tu usuario. Firmada ya no cambia.
 - **Documentos**: sube estudios o publícalos al tutor.
@@ -168,6 +173,17 @@ Un paquete se cobra una vez y se va usando (por ejemplo, 10 sesiones de rehabili
 - El aparato recuerda el modo que elegiste.
 - Los catálogos (servicios, productos, usuarios, etc.) están en **Configuración**, al final del menú.
 - Para un socio: en Sistema → Roles usa el rol **Socio** (si tu instalación ya tenía roles, créalo con: Finanzas «ver todos» y saldos/utilidad sin registrar; Farmacia «reportes» y «ver costos»; sin Clínica).
+
+## Consulta de hoy (médicos)
+
+1. Desde «Mi día» o la agenda toca **«Abrir consulta»**: el expediente abre en «Consulta de hoy».
+2. Arriba ves lo que escribió el tutor o recepción al pedir la cita. A la izquierda, «De un vistazo»: última consulta, cartilla, peso, paquete y caso activo (internado o rehabilitación).
+3. Escribe la nota: el motivo viene puesto con el servicio de la cita. **S** lo que cuenta el tutor, **O** lo que encuentras, **A** tu valoración, **P** el plan. **Se guarda sola** como borrador mientras escribes («Guardado» arriba a la derecha).
+4. **Dictar**: toca el campo donde quieres escribir y luego «Dictar»; habla con naturalidad y toca «Detener». El texto queda tal cual en el campo para que lo corrijas. Funciona en Safari y Chrome (no en Firefox).
+5. **Firmar nota** cuando esté lista. Firmada ya no cambia; para corregir, agrega una adenda en Historia → Notas.
+6. «Al terminar»: Receta, Siguiente cita, Ajustar ejercicios (si hay rehabilitación), Registrar en cartilla (si hay algo vencido) y **«Terminar y pasar a cobro»**, que finaliza la cita y deja el cargo para recepción.
+
+Si dejas la nota sin firmar, aparece en «Para tu firma» y al volver a «Consulta de hoy» la retomas.
 
 ## Mi día (modo Consulta)
 

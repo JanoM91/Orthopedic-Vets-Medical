@@ -255,5 +255,6 @@ Lienzo «OVM · Experiencia del médico». Decisiones de Jano: el Dr. Joni captu
 - **Fase 1 · Modos Consulta y Negocio**: menú por modo, Configuración para los catálogos, resumen del negocio (clínica y farmacia) y rol Socio. Ver CLAUDE.md, «Modos».
 - **Fase 2 · Mi día**: inicio del modo Consulta con las citas de hoy (una acción cada una), «Para tu firma» e internados.
 - **Fase 3 · Registro de la cirugía al terminar**: la hoja abierta es un formulario único, prellenado, con foto del reporte del monitor y «¿qué sigue?» al cerrar.
-- Pendientes del lienzo: consulta con la nota al centro y expediente en 4 pestañas, caso ortopédico en una vista, visitas a domicilio en el celular y resumen diario por correo o WhatsApp.
+- **Fase 4 · Consulta con la nota al centro**: expediente en 4 grupos (Consulta de hoy, Historia, Cartilla, Documentos); nota S/O/A/P que se guarda sola, dictado del navegador y «Al terminar» (receta, siguiente cita, ejercicios, cartilla, terminar y pasar a cobro). Puesta a punto suma «Cirugía y rehabilitación» (quirófano y ejercicios).
+- Pendientes del lienzo: caso ortopédico en una vista, visitas a domicilio en el celular y resumen diario por correo o WhatsApp.
 

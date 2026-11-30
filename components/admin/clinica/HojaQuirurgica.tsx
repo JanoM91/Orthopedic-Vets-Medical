@@ -3,16 +3,21 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 import type { HojaVista, SignoVista } from '../../../lib/clinica/hojaQuirurgica'
-import { api, Aviso, Ayuda, Boton, Campo, Confirmar, ErrorForm, fecha, momento, Pastilla, useCarga, useClinica } from './comun'
+import { api, Aviso, Ayuda, Boton, Campo, Confirmar, ErrorForm, fecha, Modal, momento, Pastilla, useCarga, useClinica } from './comun'
 import { Internar } from './Hospital'
 import { NuevoPlan } from './Rehabilitacion'
 
 /**
- * Hoja quirúrgica y de anestesia (ruta ortopédica, fase 2, nov-2026). Pensada
- * para usarse en una tableta dentro del quirófano: secciones grandes, botón
- * «Ahora» en cada tiempo y en cada toma de signos, y fármacos y signos que se
- * agregan renglón por renglón. La plataforma solo registra: nunca calcula ni
- * sugiere dosis.
+ * Hoja quirúrgica y de anestesia (ruta ortopédica, fase 2, nov-2026).
+ *
+ * Desde la UX del médico, fase 3 (nov-2026), una hoja ABIERTA se llena como
+ * **registro al terminar la cirugía** (nadie captura durante la cirugía, dijo
+ * Jano): una sola pantalla con lo esencial ya prellenado (procedimiento del
+ * presupuesto, cirujano, hora de inicio de la cita), fármacos opcionales,
+ * foto del reporte del monitor como documento del expediente y, al cerrar,
+ * «¿qué sigue?» (internar, rehabilitación o a casa). Tiempos detallados,
+ * signos y valoración quedan plegados en «Más detalles». La plataforma solo
+ * registra: nunca calcula ni sugiere dosis.
  */
 
 type Hoja = HojaVista & { puedeEscribir: boolean }
@@ -52,9 +57,9 @@ const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)
 export function HojaQuirurgica({ id }: { id: number }) {
   const { base, catalogo } = useClinica()
   const { datos: h, error, cargando, poner } = useCarga(() => api.get<Hoja>(`hojas/${id}`), [id])
-  const [cerrar, setCerrar] = useState(false)
   const [internar, setInternar] = useState(false)
   const [rehab, setRehab] = useState(false)
+  const [siguiente, setSiguiente] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   if (error) return <Aviso tono="malo">{error}</Aviso>
   if (cargando || !h) return <p className="fz-tenue">Cargando…</p>
@@ -94,11 +99,6 @@ export function HojaQuirurgica({ id }: { id: number }) {
           <a href={`/api/clinica/hojas/${id}/imprimir`} target="_blank" rel="noreferrer" className="fz-btn fz-btn--claro">
             Imprimir
           </a>
-          {editable && (
-            <Boton tono="teal" onClick={() => setCerrar(true)}>
-              Cerrar hoja
-            </Boton>
-          )}
           {h.puedeEscribir && (
             <Boton onClick={() => setInternar(true)}>
               Internar
@@ -131,27 +131,46 @@ export function HojaQuirurgica({ id }: { id: number }) {
       {h.estado === 'cerrada' && <Aviso tono="info">Cerrada por {h.cerradaPor} el {momento(h.cerradaEn)}. Ya no se puede cambiar.</Aviso>}
       <ErrorForm error={err} />
 
-      <SeccionEquipo h={h} editable={editable} equipo={catalogo.equipo} onGuardar={(c) => mandar('', c)} />
-      <SeccionTiempos h={h} editable={editable} onGuardar={(c) => mandar('', { tiempos: c })} />
-      <SeccionFarmacos h={h} editable={editable} onAgregar={(c) => mandar('/farmacos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'farmacos', indice: i })} />
-      <SeccionSignos h={h} editable={editable} onAgregar={(c) => mandar('/signos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'signos', indice: i })} />
-      <SeccionTextos h={h} editable={editable} onGuardar={(c) => mandar('', c)} />
+      {editable ? (
+        <>
+          <RegistroCirugia h={h} equipo={catalogo.equipo} yo={catalogo.usuario.id} mandar={mandar} onCerrada={() => setSiguiente(true)} />
+          <SeccionFarmacos h={h} editable={editable} onAgregar={(c) => mandar('/farmacos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'farmacos', indice: i })} />
+          <FotoMonitor h={h} />
+          <details className="fz-tarjeta cl-caja cl-hq-mas">
+            <summary>Más detalles (opcional): tiempos, signos, valoración preanestésica, peso y ayuno</summary>
+            <div className="fz-stack">
+              <SeccionEquipo h={h} editable={editable} equipo={catalogo.equipo} onGuardar={(c) => mandar('', c)} />
+              <SeccionTiempos h={h} editable={editable} onGuardar={(c) => mandar('', { tiempos: c })} />
+              <SeccionSignos h={h} editable={editable} onAgregar={(c) => mandar('/signos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'signos', indice: i })} />
+            </div>
+          </details>
+        </>
+      ) : (
+        <>
+          <SeccionEquipo h={h} editable={editable} equipo={catalogo.equipo} onGuardar={(c) => mandar('', c)} />
+          <SeccionTiempos h={h} editable={editable} onGuardar={(c) => mandar('', { tiempos: c })} />
+          <SeccionFarmacos h={h} editable={editable} onAgregar={(c) => mandar('/farmacos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'farmacos', indice: i })} />
+          <SeccionSignos h={h} editable={editable} onAgregar={(c) => mandar('/signos', c)} onQuitar={(i) => mandar('/quitar', { lista: 'signos', indice: i })} />
+          <SeccionTextos h={h} editable={editable} onGuardar={(c) => mandar('', c)} />
+        </>
+      )}
+      {siguiente && (
+        <Modal titulo="Hoja cerrada: ¿qué sigue?" onCerrar={() => setSiguiente(false)}>
+          <div className="fz-stack fz-stack--chico">
+            <p className="fz-chico">La hoja de {h.mascota.nombre} quedó cerrada.</p>
+            <Boton tono="teal" onClick={() => (setSiguiente(false), setInternar(true))}>
+              Internar
+            </Boton>
+            <Boton onClick={() => (setSiguiente(false), setRehab(true))}>Armar plan de rehabilitación</Boton>
+            <Link className="fz-btn fz-btn--claro" href={`${base}/mascotas/${h.mascota.id}?ver=cirugia`}>
+              Se va a casa: volver al expediente
+            </Link>
+          </div>
+        </Modal>
+      )}
 
       {rehab && <NuevoPlan mascota={{ id: h.mascota.id, nombre: h.mascota.nombre }} hojaId={h.id} motivoInicial={`Rehabilitación postoperatoria: ${h.procedimiento}`.slice(0, 160)} onCerrar={() => setRehab(false)} />}
       {internar && <Internar mascota={{ id: h.mascota.id, nombre: h.mascota.nombre }} hojaId={h.id} motivoInicial={`Postoperatorio: ${h.procedimiento}`.slice(0, 200)} onCerrar={() => setInternar(false)} />}
-      {cerrar && (
-        <Confirmar
-          titulo="Cerrar la hoja quirúrgica"
-          etiquetaSi="Sí, cerrarla"
-          onNo={() => setCerrar(false)}
-          onSi={async () => {
-            if (await mandar('/cerrar', {})) setCerrar(false)
-            else setCerrar(false)
-          }}
-        >
-          <p>Ya no se podrá cambiar nada. Antes revisa que estén el cirujano, lo realizado y el inicio y fin de la cirugía.</p>
-        </Confirmar>
-      )}
     </div>
   )
 }
@@ -494,3 +513,173 @@ function SeccionTextos({ h, editable, onGuardar }: { h: HojaVista; editable: boo
     </Tarjeta>
   )
 }
+
+/* ═════════════ registro al terminar (UX del médico, fase 3) ═════════════ */
+
+const ASA = ['I', 'II', 'III', 'IV', 'V']
+
+function RegistroCirugia({ h, equipo, yo, mandar, onCerrada }: { h: HojaVista; equipo: { id: number; nombre: string }[]; yo: number; mandar: (ruta: string, cuerpo: unknown) => Promise<boolean>; onCerrada: () => void }) {
+  const [d, setD] = useState({
+    realizado: h.realizado ?? h.procedimiento,
+    cirujanoId: h.cirujano?.id ?? (equipo.some((x) => x.id === yo) ? yo : ''),
+    anestesistaId: h.anestesista?.id ?? '',
+    asa: h.asa ?? '',
+    inicio: h.tiempos.inicioCirugia ?? h.cita?.hora ?? '',
+    fin: h.tiempos.finCirugia ?? '',
+    implantes: h.implantes ?? '',
+    complicaciones: h.complicaciones ?? '',
+    hallazgos: h.hallazgos ?? '',
+    indicacionesPost: h.indicacionesPost ?? '',
+  })
+  const [ok, setOk] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const prellenado = (v: unknown, de: unknown) => v !== '' && v != null && v === de
+  const cuerpo = () => ({
+    realizado: d.realizado,
+    cirujanoId: d.cirujanoId === '' ? null : Number(d.cirujanoId),
+    anestesistaId: d.anestesistaId === '' ? null : Number(d.anestesistaId),
+    asa: d.asa || null,
+    tiempos: { inicioCirugia: d.inicio, finCirugia: d.fin },
+    implantes: d.implantes,
+    complicaciones: d.complicaciones,
+    hallazgos: d.hallazgos,
+    indicacionesPost: d.indicacionesPost,
+  })
+  const guardar = async () => {
+    setOk(false)
+    setOcupado(true)
+    const r = await mandar('', cuerpo())
+    setOcupado(false)
+    setOk(r)
+    return r
+  }
+  return (
+    <section className="fz-tarjeta cl-caja fz-stack fz-stack--chico cl-hq-registro" aria-labelledby="t-reg">
+      <div className="fz-entre">
+        <h2 className="fz-h2" id="t-reg">
+          Registro de la cirugía
+        </h2>
+        <span className="fz-chico fz-tenue">Se llena al terminar. Lo que ya se sabe viene puesto.</span>
+      </div>
+      <Campo etiqueta="Procedimiento realizado *">
+        <textarea className={`fz-input${prellenado(d.realizado, h.procedimiento) && !h.realizado ? ' cl-hq-pre' : ''}`} rows={2} maxLength={4000} value={d.realizado} onChange={(e) => setD({ ...d, realizado: e.target.value })} />
+      </Campo>
+      <div className="cl-hq-reg-fila">
+        <Campo etiqueta="Cirujano *">
+          <select className="fz-input" value={d.cirujanoId} onChange={(e) => setD({ ...d, cirujanoId: e.target.value ? Number(e.target.value) : '' })}>
+            <option value="">—</option>
+            {equipo.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nombre}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo etiqueta="Anestesia">
+          <select className="fz-input" value={d.anestesistaId} onChange={(e) => setD({ ...d, anestesistaId: e.target.value ? Number(e.target.value) : '' })}>
+            <option value="">—</option>
+            {equipo.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nombre}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo etiqueta="ASA">
+          <select className="fz-input" value={d.asa} onChange={(e) => setD({ ...d, asa: e.target.value })}>
+            <option value="">—</option>
+            {ASA.map((x) => (
+              <option key={x} value={x}>
+                ASA {x}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo etiqueta="Empezó *">
+          <input className={`fz-input${!h.tiempos.inicioCirugia && d.inicio && d.inicio === h.cita?.hora ? ' cl-hq-pre' : ''}`} type="time" value={d.inicio} onChange={(e) => setD({ ...d, inicio: e.target.value })} />
+        </Campo>
+        <Campo etiqueta="Terminó *">
+          <input className="fz-input" type="time" value={d.fin} onChange={(e) => setD({ ...d, fin: e.target.value })} />
+        </Campo>
+      </div>
+      <div className="cl-hq-reg-dos">
+        <Campo etiqueta="Implantes (tipo, medida, lote)">
+          <textarea className="fz-input" rows={2} maxLength={1500} value={d.implantes} onChange={(e) => setD({ ...d, implantes: e.target.value })} />
+        </Campo>
+        <Campo etiqueta="Complicaciones">
+          <div className="fz-stack fz-stack--chico">
+            <textarea className="fz-input" rows={2} maxLength={2000} value={d.complicaciones} onChange={(e) => setD({ ...d, complicaciones: e.target.value })} />
+            {!d.complicaciones && (
+              <button type="button" className="fz-link" onClick={() => setD({ ...d, complicaciones: 'Ninguna' })}>
+                Sin complicaciones
+              </button>
+            )}
+          </div>
+        </Campo>
+      </div>
+      <Campo etiqueta="Hallazgos">
+        <textarea className="fz-input" rows={2} maxLength={3000} value={d.hallazgos} onChange={(e) => setD({ ...d, hallazgos: e.target.value })} />
+      </Campo>
+      <Campo etiqueta="Indicaciones posoperatorias">
+        <textarea className="fz-input" rows={2} maxLength={3000} value={d.indicacionesPost} onChange={(e) => setD({ ...d, indicacionesPost: e.target.value })} />
+      </Campo>
+      <div className="fz-acciones-fin">
+        {ok && <span className="fz-chico fz-tenue">Guardado</span>}
+        <Boton disabled={ocupado} onClick={guardar}>
+          Guardar
+        </Boton>
+        <Boton
+          tono="teal"
+          disabled={ocupado}
+          onClick={async () => {
+            if (!(await guardar())) return
+            setOcupado(true)
+            const cerrada = await mandar('/cerrar', {})
+            setOcupado(false)
+            if (cerrada) onCerrada()
+          }}
+        >
+          Guardar y cerrar la hoja
+        </Boton>
+      </div>
+    </section>
+  )
+}
+
+/** Foto del reporte que imprime el monitor: se guarda como documento del expediente (no lo ve el tutor). */
+function FotoMonitor({ h }: { h: HojaVista }) {
+  const [estado, setEstado] = useState<'listo' | 'subiendo' | 'hecho' | string>('listo')
+  return (
+    <section className="fz-tarjeta cl-caja cl-hq-foto">
+      <span className="fz-chico">¿El monitor imprimió o mostró el reporte de signos? Tómale una foto: se guarda en los documentos del expediente.</span>
+      <label className="fz-btn fz-btn--claro">
+        {estado === 'subiendo' ? 'Subiendo…' : 'Subir foto'}
+        <input
+          type="file"
+          accept="image/*,application/pdf"
+          hidden
+          disabled={estado === 'subiendo'}
+          onChange={async (e) => {
+            const archivo = e.target.files?.[0]
+            e.target.value = ''
+            if (!archivo) return
+            setEstado('subiendo')
+            try {
+              await api.subir(`mascotas/${h.mascota.id}/documentos`, archivo, { titulo: `Reporte del monitor · ${h.folio}`, tipo: 'estudio', fecha: h.fecha })
+              setEstado('hecho')
+            } catch (x) {
+              setEstado(x instanceof Error ? x.message : 'No se pudo subir.')
+            }
+          }}
+        />
+      </label>
+      {estado === 'hecho' && <span className="fz-chico" role="status">Guardada en los documentos del expediente.</span>}
+      {estado !== 'listo' && estado !== 'subiendo' && estado !== 'hecho' && (
+        <span className="fz-chico" role="alert">
+          {estado}
+        </span>
+      )}
+    </section>
+  )
+}
+

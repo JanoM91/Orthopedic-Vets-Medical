@@ -130,14 +130,15 @@ Un paquete se cobra una vez y se va usando (por ejemplo, 10 sesiones de rehabili
 4. **Ya aceptado**: «Agendar cirugía». Al finalizar esa cita se cobra el total del presupuesto en Finanzas.
 5. «Imprimir» da el presupuesto con el consentimiento y la firma. El texto del consentimiento se edita en Clínica → «Cirugía: presupuestos y consentimiento» (revísalo con tu asesor).
 
-## Hoja quirúrgica (en el quirófano)
+## Registro de la cirugía (al terminar)
 
-1. En la agenda abre la cita de la cirugía → **«Hoja quirúrgica»**. Si es una urgencia sin cita: expediente → Cirugía → «+ Hoja de urgencia».
-2. Llena equipo, ASA, peso y ayuno, y toca «Guardar».
-3. En **Tiempos**, toca «Ahora» en cada momento (o escribe la hora).
-4. **Fármacos**: medicamento, la dosis tal como la indicó el médico, vía y hora → «Agregar». La plataforma no calcula dosis.
-5. **Signos**: captura FC, FR, SpO₂, temperatura, presión… → «Agregar toma» (sin hora usa la de ahora). Las gráficas se arman solas.
-6. Al terminar, escribe lo realizado, implantes y las indicaciones, «Guardar» y **«Cerrar hoja»**. Cerrada ya no se cambia. «Imprimir» da la hoja completa.
+1. Al terminar la cirugía, en la agenda abre la cita → **«Hoja quirúrgica»** (o desde «Mi día»). Si es una urgencia sin cita: expediente → Cirugía → «+ Hoja de urgencia».
+2. Lo que ya se sabe viene puesto (en verde): el procedimiento del presupuesto, tú como cirujano y la hora de inicio de la cita. Corrige lo que haga falta y escribe la hora en que terminó.
+3. Implantes, complicaciones («Sin complicaciones» con un toque), hallazgos e indicaciones posoperatorias.
+4. Fármacos (opcional): medicamento, la dosis tal como la indicaste, vía y hora → «Agregar». La plataforma no calcula dosis.
+5. Si el monitor dio un reporte, «Subir foto»: queda en los documentos del expediente.
+6. **«Guardar y cerrar la hoja»** y elige qué sigue: internar, armar la rehabilitación o se va a casa. Cerrada ya no se cambia; «Imprimir» da la hoja completa.
+7. Tiempos detallados, signos, valoración preanestésica, peso y ayuno están en «Más detalles», por si los quieres registrar.
 
 ## Hospital (pacientes internados)
 

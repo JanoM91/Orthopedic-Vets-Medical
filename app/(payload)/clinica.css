@@ -349,3 +349,19 @@
   .cl-reh-medicion > button { grid-column: 3; grid-row: 1; }
   .cl-reh-dos { grid-template-columns: 1fr; }
 }
+
+/* ───────── Registro de la cirugía al terminar (UX del médico, fase 3) ───────── */
+.cl-hq-reg-fila { display: grid; grid-template-columns: 1.4fr 1.4fr 0.8fr 0.9fr 0.9fr; gap: 10px; }
+.cl-hq-reg-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cl-hq-pre { background: #f4faf7; border-color: #bfe3d6; }
+.cl-hq-registro { border-color: var(--mx-teal, #0b6b59); }
+.cl-hq-foto { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-style: dashed; }
+.cl-hq-foto > span:first-child { flex: 1 1 280px; }
+.cl-hq-mas > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.cl-hq-mas[open] > summary { margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .cl-hq-reg-fila { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .cl-hq-reg-fila, .cl-hq-reg-dos { grid-template-columns: 1fr; }
+}

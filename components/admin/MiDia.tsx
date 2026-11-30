@@ -22,7 +22,33 @@ const iniciales = (n: string) =>
     .map((x) => x[0]?.toUpperCase())
     .join('')
 
-export default function MiDia({ d, base, nombre, saludo, modos, conAgenda, rutaAdmin }: { d: DatosMiDia; base: string; nombre: string; saludo: string; modos: boolean; conAgenda: boolean; rutaAdmin: string }) {
+type ResumenEstetica = { marca: string; activas: number; listas: number; total: number }
+
+export default function MiDia({
+  d,
+  base,
+  nombre,
+  saludo,
+  modos,
+  conAgenda,
+  rutaAdmin,
+  estetica = null,
+  puesta = null,
+  admin = false,
+}: {
+  d: DatosMiDia
+  base: string
+  nombre: string
+  saludo: string
+  modos: boolean
+  conAgenda: boolean
+  rutaAdmin: string
+  /** Resumen del tablero de estética de hoy (quien tiene el módulo); null si no aplica. */
+  estetica?: ResumenEstetica | null
+  /** Puesta a punto con pasos pendientes (solo quien administra usuarios). */
+  puesta?: { listos: number; total: number } | null
+  admin?: boolean
+}) {
   const chips = [
     { n: d.cuenta.citas, t: plural(d.cuenta.citas, 'cita', 'citas'), k: 'citas' },
     { n: d.cuenta.cirugias, t: plural(d.cuenta.cirugias, 'cirugía', 'cirugías'), k: 'cirugia' },
@@ -168,9 +194,36 @@ export default function MiDia({ d, base, nombre, saludo, modos, conAgenda, rutaA
               </ul>
             )}
           </section>
+          {estetica && (
+            <section className="fz-tarjeta hoy__caja" aria-labelledby="hoy-estetica">
+              <div className="fz-entre">
+                <h2 className="fz-h2" id="hoy-estetica">
+                  {estetica.marca} · hoy
+                </h2>
+                <Link className="fz-btn fz-btn--claro fz-btn--chico" href={`${base}/estetica`}>
+                  Abrir tablero
+                </Link>
+              </div>
+              <p className={`fz-chico ${estetica.listas ? 'md__aviso--presente' : 'fz-tenue'}`}>
+                {estetica.total === 0 ? 'No hay citas de estética hoy.' : estetica.listas ? `${plural(estetica.listas, 'lista', 'listas')} para recoger · ${plural(estetica.activas, 'activa', 'activas')}` : estetica.activas ? `${plural(estetica.activas, 'cita activa', 'citas activas')} en el tablero` : 'Todas entregadas.'}
+              </p>
+            </section>
+          )}
+          {puesta && (
+            <p className="fz-chico fz-tenue md__nota">
+              Puesta a punto: {puesta.listos} de {puesta.total} listos. <Link href={`${rutaAdmin}/puesta-a-punto?ver=pendientes`}>Ver qué falta</Link>
+            </p>
+          )}
           {modos && (
             <p className="fz-chico fz-tenue md__nota">
-              Dinero y farmacia están en <b>Negocio</b>; catálogos y usuarios, en <Link href={`${rutaAdmin}/configuracion`}>Configuración</Link>.
+              Dinero y farmacia están en <b>Negocio</b>; catálogos y usuarios, en <Link href={`${rutaAdmin}/configuracion`}>Configuración</Link>
+              {admin && (
+                <>
+                  {' '}
+                  (incluye la <Link href={`${rutaAdmin}/puesta-a-punto`}>Puesta a punto</Link>)
+                </>
+              )}
+              .
             </p>
           )}
         </aside>

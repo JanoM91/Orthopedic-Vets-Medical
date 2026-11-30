@@ -96,11 +96,21 @@ export default async function Tablero({ initPageResult, searchParams }: AdminVie
   /* Modo Consulta (UX del médico, fase 2): «Mi día». Si falla, cae al «Hoy» de siempre. */
   if (enConsulta) {
     const ctx = await contextoClinica(req)
-    const d = ctx ? await intentar(() => miDia(ctx)) : null
+    const conEst = modulos.clinica && modulos.estetica && p.clinica.estetica
+    const [d, est, pap] = ctx
+      ? await Promise.all([
+          intentar(() => miDia(ctx)),
+          conEst ? intentar(() => tableroEstetica(ctx, ctx.hoy)) : null,
+          p.gestionarUsuarios ? intentar(() => puestaAPunto(req.payload, modulos, rutaAdmin)) : null,
+        ])
+      : [null, null, null]
     if (d?.ok) {
+      const t = est?.ok ? est.datos.tarjetas : null
+      const estetica = est?.ok && t ? { marca: est.datos.marca, activas: t.filter((x) => x.etapa !== 'entregada').length, listas: t.filter((x) => x.etapa === 'lista').length, total: t.length } : null
+      const puesta = pap?.ok && pap.datos.pendientes > 0 ? { listos: pap.datos.listos, total: pap.datos.total } : null
       return (
         <Gutter>
-          <MiDia d={d.datos} base={`${rutaAdmin}/clinica`} nombre={nombre0} saludo={saludoSegunHora(new Date())} modos={conSelector} conAgenda={modulos.clinica && p.clinica.agenda} rutaAdmin={rutaAdmin} />
+          <MiDia d={d.datos} base={`${rutaAdmin}/clinica`} nombre={nombre0} saludo={saludoSegunHora(new Date())} modos={conSelector} conAgenda={modulos.clinica && p.clinica.agenda} rutaAdmin={rutaAdmin} estetica={estetica} puesta={puesta} admin={p.gestionarUsuarios} />
         </Gutter>
       )
     }

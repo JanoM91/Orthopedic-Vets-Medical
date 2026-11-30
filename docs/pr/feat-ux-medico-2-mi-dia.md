@@ -49,3 +49,12 @@ Segundo paso del lienzo «OVM · Experiencia del médico»: organizar el inicio 
 
 - `CLAUDE.md` y `docs/MANUAL-EQUIPO.md`.
 - Este archivo.
+
+## Ajuste posterior
+
+- «Mi día» conserva lo que el dueño veía en el «Hoy» clásico:
+  - el resumen de estética del día con «Abrir tablero»;
+  - las solicitudes de primera cita del sitio por atender;
+  - el avance de la puesta a punto.
+- Las suites `test:clinica` y `test:estetica` lo verifican.
+

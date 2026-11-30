@@ -18,7 +18,8 @@
     "test:estetica": "node scripts/probarEstetica.mjs",
     "test:farmacia": "node scripts/probarFarmacia.mjs",
     "test:paquetes": "node scripts/probarPaquetes.mjs",
-    "test:cirugia": "node scripts/probarCirugia.mjs"
+    "test:cirugia": "node scripts/probarCirugia.mjs",
+    "test:modos": "node scripts/probarModos.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.0.0",

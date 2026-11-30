@@ -97,6 +97,12 @@ export default buildConfig({
           path: '/puesta-a-punto',
           exact: true,
         },
+        /* Configuración (UX del médico, fase 1, nov-2026): catálogos fuera del menú diario. */
+        configuracion: {
+          Component: '/components/admin/Configuracion#default',
+          path: '/configuracion',
+          exact: true,
+        },
         /* Farmacia (25-oct-2026): catálogo, inventario, compras y ventas. Misma idea. */
         farmacia: {
           Component: '/components/admin/farmacia/VistaFarmacia#default',

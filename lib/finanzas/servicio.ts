@@ -1026,6 +1026,7 @@ type RolSugerido = {
 }
 /** Estética (nov-2026): tablero, ficha y fotos; ve los datos básicos de la mascota, no el expediente ni Finanzas. */
 export const ESTILISTA: RolSugerido = { nombre: 'Estilista', descripcion: 'Estética: tablero del día, ficha, fotos y entrega', panel: { acceso: false, gestionarUsuarios: false }, finanzas: { registrar: false, ver: 'propios' }, clinica: { verPacientes: true, editarPacientes: false, verExpediente: false, escribirExpediente: false, importar: false, agenda: false, configurarAgenda: false, estetica: true } }
+const SOLO_REPORTES = Object.fromEntries(Object.keys(FARMACIA_TODO).map((k) => [k, k === 'reportes' || k === 'verCostos'])) as Record<keyof typeof FARMACIA_TODO, boolean>
 function rolesSugeridos(alcanceClinico: number[]): RolSugerido[] {
   const todo = { registrar: true, ver: 'todos', verRestringidas: true, verSaldos: true, verUtilidad: true, liquidar: true, corregir: true, revisarComprobantes: true, configurar: true, moverDinero: true }
   const todaClinica = { verPacientes: true, editarPacientes: true, verExpediente: true, escribirExpediente: true, importar: true, agenda: true, configurarAgenda: true, estetica: true }
@@ -1033,6 +1034,15 @@ function rolesSugeridos(alcanceClinico: number[]): RolSugerido[] {
     /* Dueño y Administración también llevan toda la farmacia (docs/FARMACIA-PROMPT.md → Permisos). Los roles propios de la farmacia van al final. */
     { nombre: 'Dueño', descripcion: 'Acceso completo y administración de usuarios y roles', panel: { acceso: true, gestionarUsuarios: true }, finanzas: { ...todo }, clinica: { ...todaClinica }, farmacia: { ...FARMACIA_TODO } },
     { nombre: 'Administración', descripcion: 'Finanzas, pacientes y farmacia completos, sin administrar usuarios', panel: { acceso: true, gestionarUsuarios: false }, finanzas: { ...todo }, clinica: { ...todaClinica }, farmacia: { ...FARMACIA_TODO } },
+    /* Socio (UX del médico, fase 1, nov-2026): ve el resumen del negocio, Finanzas y los reportes de la farmacia, sin mover dinero ni ver expedientes. */
+    {
+      nombre: 'Socio',
+      descripcion: 'Consulta el negocio: resumen de clínica y farmacia, Finanzas y reportes, sin registrar ni corregir',
+      panel: { acceso: true, gestionarUsuarios: false },
+      finanzas: { registrar: false, ver: 'todos', verRestringidas: true, verSaldos: true, verUtilidad: true, liquidar: false, corregir: false, revisarComprobantes: false, configurar: false, moverDinero: false },
+      clinica: { verPacientes: false, editarPacientes: false, verExpediente: false, escribirExpediente: false, importar: false, agenda: false, configurarAgenda: false },
+      farmacia: { ...SOLO_REPORTES },
+    },
     {
       nombre: 'Médico veterinario',
       descripcion: 'Expediente completo; en Finanzas registra y consulta lo de consulta, cirugía y rehabilitación',

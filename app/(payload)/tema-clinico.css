@@ -1745,3 +1745,50 @@ input[type='time']::-webkit-date-and-time-value {
     margin-inline: 0;
   }
 }
+
+/* ─── Modos Consulta | Negocio (UX del médico, fase 1, nov-2026) ───────────────
+   components/admin/SelectorModo.tsx. En el menú va compacto bajo la etiqueta;
+   en el riel cerrado se esconde (no cabe en 72 px). */
+.mx-modo { display: inline-flex; background: var(--mx-sand-dark, #eef2f0); border-radius: 10px; padding: 3px; gap: 2px; }
+.mx-modo__op { border: 0; background: none; border-radius: 8px; min-height: 40px; padding: 0 14px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--mx-muted); cursor: pointer; }
+.mx-modo__op.is-on { background: var(--mx-tinta, #0f2f2a); color: #fff; }
+.mx-modo__op:focus-visible { outline: 2px solid var(--mx-teal-text); outline-offset: 2px; }
+.mx-modo--compacto { display: flex; margin: 2px 0 10px; }
+.mx-modo--compacto .mx-modo__op { flex: 1; min-height: 36px; padding: 0 8px; font-size: 13px; }
+@media (min-width: 1025px) {
+  .template-default--nav-hydrated:not(.template-default--nav-open) .nav:not(:hover):not(:focus-within) .mx-modo--compacto { display: none; }
+}
+
+/* Resumen del negocio (components/admin/Negocio.tsx) */
+.ng__controles { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.ng .fz-seg { flex-wrap: nowrap; }
+.fz-seg__op { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--mx-muted); text-decoration: none; white-space: nowrap; }
+.fz-seg__op.is-on { background: #fff; color: var(--mx-ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.ng__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(280px, 0.9fr); gap: 16px; align-items: start; }
+.ng__barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ng__barras li { display: grid; grid-template-columns: minmax(90px, 140px) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.ng__barras li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng__pista { height: 10px; border-radius: 6px; background: var(--mx-sand-dark, #eef2f0); overflow: hidden; }
+.ng__pista > span { display: block; height: 100%; border-radius: 6px; background: var(--mx-teal, #0b6b59); }
+.ng__barras b { font-variant-numeric: tabular-nums; }
+.ng__lista { margin: 0; display: flex; flex-direction: column; }
+.ng__lista > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--mx-line); font-size: 14px; }
+.ng__lista dt { color: var(--mx-muted); }
+.ng__lista dd { margin: 0; font-weight: 600; text-align: right; }
+.ng--aviso { color: #8a4b00; }
+@media (max-width: 1100px) {
+  .ng__rejilla { grid-template-columns: 1fr 1fr; }
+  .ng__decisiones { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .ng__rejilla { grid-template-columns: 1fr; }
+  .ng__controles { justify-content: flex-start; }
+}
+
+/* Configuración (components/admin/Configuracion.tsx) */
+.cfg { display: flex; flex-direction: column; gap: 18px; padding-bottom: 32px; }
+.cfg__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.cfg__grupo { padding: 16px 18px; }
+.cfg__grupo ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.cfg__grupo li a { display: flex; align-items: center; min-height: 40px; padding: 0 4px; border-bottom: 1px solid var(--mx-line); color: var(--mx-ink); text-decoration: none; font-size: 14.5px; }
+.cfg__grupo li a:hover { color: var(--mx-teal-text); }

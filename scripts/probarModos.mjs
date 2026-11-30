@@ -80,6 +80,22 @@ async function main() {
     ok(f.status === 403 || f.status === 400, 'El socio no registra en Finanzas', f.status)
   }
 
+  console.log('\nMi día (fase 2)')
+  r = await pagina(med, '/admin')
+  ok(r.html.includes('Para tu firma') && r.html.includes('Internados') && r.html.includes('Pasar ronda'), 'Mi día trae «Para tu firma» e «Internados»')
+  const buscar = await api(med, 'GET', '/api/clinica/buscar?q=a')
+  const mascota = buscar.data?.mascotas?.[0]
+  if (mascota) {
+    const n = await api(med, 'POST', `/api/clinica/mascotas/${mascota.id}/notas`, { titulo: 'Borrador para Mi día', tipo: 'consulta', subjetivo: 'Prueba' })
+    ok(n.status === 201, 'El médico deja una nota en borrador', n.status)
+    r = await pagina(med, '/admin')
+    ok(r.html.includes(`Nota de ${mascota.nombre} sin firmar`) && r.html.includes(`/admin/clinica/mascotas/${mascota.id}?ver=notas`), 'La nota sin firmar aparece en «Para tu firma» con su liga')
+    r = await pagina(admin, '/admin')
+    ok(r.html.includes(`Nota de ${mascota.nombre} sin firmar`), 'El superadmin ve las notas sin firmar de todos')
+    r = await pagina(rec, '/admin/clinica/agenda?cita=1', null)
+    ok(r.status === 200, 'La agenda acepta ?cita= (abre la cita elegida)', r.status)
+  }
+
   console.log(`\n${total - fallas}/${total} correctas`)
   process.exit(fallas ? 1 : 0)
 }

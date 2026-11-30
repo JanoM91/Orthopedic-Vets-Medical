@@ -1792,3 +1792,47 @@ input[type='time']::-webkit-date-and-time-value {
 .cfg__grupo ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
 .cfg__grupo li a { display: flex; align-items: center; min-height: 40px; padding: 0 4px; border-bottom: 1px solid var(--mx-line); color: var(--mx-ink); text-decoration: none; font-size: 14.5px; }
 .cfg__grupo li a:hover { color: var(--mx-teal-text); }
+
+/* ─── Mi día (UX del médico, fase 2, nov-2026; components/admin/MiDia.tsx) ─── */
+.md__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.md__chip { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--mx-teal-soft, #e3f3ee); color: var(--mx-teal-text, #0b6b59); }
+.md__chip--cirugia { background: #fdf3e3; color: #8a4b00; }
+.md__chip--hospital { background: #e8eefc; color: #1d4ed8; }
+.md__chip--rehabilitacion { background: #e0f2f6; color: #0e6272; }
+.md__chip--hechas { background: #f1f5f9; color: #475569; }
+.md__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; align-items: start; }
+.md__linea { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; }
+.md__filas { list-style: none; margin: 0; padding: 0; }
+.md__fila { display: grid; grid-template-columns: 52px 5px 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--mx-line); }
+.md__fila:last-child { border-bottom: 0; }
+.md__fila.is-hecha { opacity: 0.6; }
+.md__hora { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.md__barra { width: 5px; height: 40px; border-radius: 3px; background: var(--mx-teal, #0b6b59); }
+.md__fila--cirugia .md__barra { background: #b45309; }
+.md__fila--rehabilitacion .md__barra { background: #0e7490; }
+.md__fila--estetica .md__barra { background: #9333ea; }
+.md__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--mx-tinta, #0f2f2a); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.md__quien { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.md__quien b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md__tipo { font-weight: 600; }
+.md__tipo--cirugia { color: #8a4b00; }
+.md__tipo--rehabilitacion { color: #0e6272; }
+.md__aviso--presente { color: var(--mx-teal-text, #0b6b59); font-weight: 700; }
+.md__aviso--malo { color: #b42330; font-weight: 600; }
+.md__alerta { font-size: 12.5px; color: #9b1c2a; }
+.md__lado { display: flex; flex-direction: column; gap: 16px; }
+.md__firma { border-color: var(--mx-teal, #0b6b59); }
+.md__pend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.md__pend li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mx-line); }
+.md__pend li:last-child { border-bottom: 0; }
+.md__pend li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.md__nota { margin: 0 4px; line-height: 1.5; }
+@media (max-width: 1000px) {
+  .md__rejilla { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .md__fila { grid-template-columns: 46px 4px minmax(0, 1fr); row-gap: 8px; }
+  .md__avatar { display: none; }
+  .md__fila > .fz-btn { grid-column: 3; justify-self: start; }
+  .md__quien b { white-space: normal; }
+}

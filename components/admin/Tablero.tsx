@@ -24,6 +24,8 @@ import { AgendaDeHoy, type FilaAgenda } from './TableroAgenda'
 import { COOKIE_MODO, estadoModo } from '../../lib/modoPanel'
 import { PERIODOS, resumenNegocio, type Periodo } from '../../lib/negocio'
 import Negocio from './Negocio'
+import MiDia from './MiDia'
+import { miDia } from '../../lib/clinica/miDia'
 import SelectorModo from './SelectorModo'
 
 /**
@@ -91,6 +93,18 @@ export default async function Tablero({ initPageResult, searchParams }: AdminVie
     )
   }
   const enConsulta = modo === 'consulta'
+  /* Modo Consulta (UX del médico, fase 2): «Mi día». Si falla, cae al «Hoy» de siempre. */
+  if (enConsulta) {
+    const ctx = await contextoClinica(req)
+    const d = ctx ? await intentar(() => miDia(ctx)) : null
+    if (d?.ok) {
+      return (
+        <Gutter>
+          <MiDia d={d.datos} base={`${rutaAdmin}/clinica`} nombre={nombre0} saludo={saludoSegunHora(new Date())} modos={conSelector} conAgenda={modulos.clinica && p.clinica.agenda} rutaAdmin={rutaAdmin} />
+        </Gutter>
+      )
+    }
+  }
   if (esSoloCaptura(p) && !enConsulta) redirect(`${rutaAdmin}/finanzas`)
   if (!p.panel && !usaFinanzas(p) && conFarmaciaRol && !modo) redirect(`${rutaAdmin}/farmacia`)
 

@@ -248,3 +248,12 @@ Decisiones de Jano (23-nov-2026): el cobro es **por paquete o por sesión**; el 
 - **Tutor**: `/portal/rehabilitacion/<id>` (también en Pendientes del inicio y en la ficha de la mascota): objetivo, sesiones, próxima cita o «Pedir mi siguiente sesión», ejercicios con foto, cómo se hace y video, contador «Lo hicimos» por ejercicio (hoy o ayer, hasta las veces indicadas), su semana, gráfica de dolor y cojera y la nota del equipo por sesión. Nunca ve la nota interna ni la goniometría.
 - Migración `20261123_190050_rehabilitacion` (6 tablas con RLS). Pruebas en `test:cirugia`.
 
+## UX del médico (29-nov-2026 en adelante)
+
+Lienzo «OVM · Experiencia del médico». Decisiones de Jano: el Dr. Joni captura él mismo en consulta, nadie captura durante la cirugía (se registra al terminar), usa computadora en consulta y celular a domicilio, y quiere ver dinero y farmacia en el día a día y en resumen; Jano es socio de la farmacia.
+
+- **Fase 1 · Modos Consulta y Negocio**: menú por modo, Configuración para los catálogos, resumen del negocio (clínica y farmacia) y rol Socio. Ver CLAUDE.md, «Modos».
+- **Fase 2 · Mi día**: inicio del modo Consulta con las citas de hoy (una acción cada una), «Para tu firma» e internados.
+- **Fase 3 · Registro de la cirugía al terminar**: la hoja abierta es un formulario único, prellenado, con foto del reporte del monitor y «¿qué sigue?» al cerrar.
+- Pendientes del lienzo: consulta con la nota al centro y expediente en 4 pestañas, caso ortopédico en una vista, visitas a domicilio en el celular y resumen diario por correo o WhatsApp.
+

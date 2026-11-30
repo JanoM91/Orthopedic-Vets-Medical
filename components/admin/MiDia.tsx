@@ -35,6 +35,7 @@ export default function MiDia({
   estetica = null,
   puesta = null,
   admin = false,
+  solicitudes = 0,
 }: {
   d: DatosMiDia
   base: string
@@ -48,6 +49,8 @@ export default function MiDia({
   /** Puesta a punto con pasos pendientes (solo quien administra usuarios). */
   puesta?: { listos: number; total: number } | null
   admin?: boolean
+  /** Solicitudes de primera cita del sitio que nadie ha atendido. */
+  solicitudes?: number
 }) {
   const chips = [
     { n: d.cuenta.citas, t: plural(d.cuenta.citas, 'cita', 'citas'), k: 'citas' },
@@ -194,6 +197,19 @@ export default function MiDia({
               </ul>
             )}
           </section>
+          {solicitudes > 0 && (
+            <section className="fz-tarjeta hoy__caja" aria-labelledby="md-sol">
+              <div className="fz-entre">
+                <h2 className="fz-h2" id="md-sol">
+                  Del sitio
+                </h2>
+                <Link className="fz-btn fz-btn--claro fz-btn--chico" href={`${rutaAdmin}/collections/solicitudes?where[estado][equals]=nueva`}>
+                  Ver
+                </Link>
+              </div>
+              <p className="fz-chico md__aviso--presente">{plural(solicitudes, 'solicitud de primera cita por atender', 'solicitudes de primera cita por atender')}</p>
+            </section>
+          )}
           {estetica && (
             <section className="fz-tarjeta hoy__caja" aria-labelledby="hoy-estetica">
               <div className="fz-entre">

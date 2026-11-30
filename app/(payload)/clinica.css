@@ -365,3 +365,68 @@
 @media (max-width: 560px) {
   .cl-hq-reg-fila, .cl-hq-reg-dos { grid-template-columns: 1fr; }
 }
+
+/* ───────── UX del médico, fase 4: expediente en 4 grupos y «Consulta de hoy» ───────── */
+.cl-exp-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -8px; }
+.cl-exp-sub a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 550; color: #475569; text-decoration: none; border: 1px solid transparent; }
+.cl-exp-sub a:hover { background: #f1f5f9; }
+.cl-exp-sub a.is-on { background: #e6f4f0; border-color: #b7e0d4; color: #0b6b59; }
+
+.cl-cons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.cl-cons__centro { display: flex; flex-direction: column; gap: 12px; min-width: 0; order: 1; }
+.cl-cons__fin { order: 2; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cl-cons__vistazo { order: 3; min-width: 0; }
+.cl-cons__vistazo > h2, .cl-cons__fin > h2 { margin: 0 0 8px; }
+.cl-cons__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cl-cons__lista > li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #f6f9f8; font-size: 13.5px; overflow-wrap: anywhere; min-width: 0; }
+.cl-cons__lista > li b { font-size: 14px; line-height: 1.35; }
+.cl-cons__lista > li .fz-link, .cl-cons__lista > li a { text-align: left; font-size: 13.5px; color: inherit; line-height: 1.35; padding: 0; min-height: 0; }
+.cl-cons__lista > li a { text-decoration: none; }
+.cl-cons__lista > li a:hover b, .cl-cons__lista > li .fz-link:hover b { text-decoration: underline; }
+.cl-cons__lista > li.is-malo { background: #fbe3e0; }
+.cl-cons__lista > li.is-malo b, .cl-cons__lista > li.is-malo .fz-eyebrow { color: #ad2a20; }
+.cl-cons__lista > li.is-caso { background: #e6f4f0; }
+.cl-cons__lista > li.is-caso a + a { margin-top: 6px; }
+
+.cl-cons__motivo { padding: 12px 14px; border-radius: 10px; background: #fdf7e8; border: 1px solid #f1e2b8; font-size: 15px; display: flex; flex-direction: column; gap: 8px; }
+.cl-cons__motivo p { margin: 0; }
+.cl-cons__motivo .fz-eyebrow { display: block; margin-bottom: 2px; color: #8a5a0a; }
+
+.cl-cons__nota { display: flex; flex-direction: column; gap: 12px; }
+.cl-cons__nota-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cl-cons__nota-cab .fz-h2 { margin: 0; flex: 1 1 auto; }
+.cl-cons__guardado { color: #64748b; }
+.cl-cons__guardado.is-ok { color: #0b6b59; }
+.cl-cons__guardado.is-malo { color: #ad2a20; }
+.cl-cons__dictar { gap: 6px; border: 1px solid #b7e0d4; background: #fff; color: #0b6b59; }
+.cl-cons__dictar.is-on { background: #ad2a20; border-color: #ad2a20; color: #fff; }
+.cl-cons__oyendo { margin: 0; padding: 8px 12px; border-radius: 8px; background: #e6f4f0; font-size: 14px; }
+.cl-cons__aviso-malo { color: #ad2a20; margin: 0; }
+.cl-cons__soap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cl-cons__campo textarea { min-height: 84px; resize: vertical; }
+.cl-cons__campo.is-dictando textarea { border-color: #0b6b59; box-shadow: 0 0 0 3px rgba(11, 107, 89, .15); }
+
+.cl-cons__acciones { display: flex; flex-direction: column; gap: 8px; }
+.cl-cons__accion { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--mx-line, #e2e8f0); background: #fff; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.cl-cons__accion b { font-size: 14.5px; }
+.cl-cons__accion span { font-size: 13px; color: #64748b; }
+.cl-cons__accion:hover { border-color: #b7e0d4; background: #f6fbf9; }
+.cl-cons__accion.is-aviso { border-color: #f1e2b8; background: #fdf7e8; }
+.cl-cons__accion.is-principal { background: #0b6b59; border-color: #0b6b59; color: #fff; }
+.cl-cons__accion.is-principal span { color: #d1f2e8; }
+.cl-cons__accion.is-principal:hover { background: #095a4b; }
+.cl-cons__accion:disabled { opacity: .6; cursor: default; }
+/* Columnas de «Consulta de hoy» (van al final: pisan las reglas base de arriba). */
+@media (min-width: 900px) {
+  .cl-cons { grid-template-columns: minmax(0, 1fr) 260px; }
+  .cl-cons__vistazo { order: 0; grid-column: 1 / -1; }
+  .cl-cons__lista { flex-direction: row; flex-wrap: wrap; }
+  .cl-cons__lista > li { flex: 1 1 180px; }
+}
+@media (min-width: 1280px) {
+  .cl-cons { grid-template-columns: 230px minmax(0, 1fr) 260px; }
+  .cl-cons__vistazo { grid-column: auto; position: sticky; top: 16px; }
+  .cl-cons__lista { flex-direction: column; }
+  .cl-cons__lista > li { flex: none; }
+  .cl-cons__fin { position: sticky; top: 16px; }
+}

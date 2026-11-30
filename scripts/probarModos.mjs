@@ -96,6 +96,14 @@ async function main() {
     ok(r.status === 200, 'La agenda acepta ?cita= (abre la cita elegida)', r.status)
   }
 
+  console.log('\nConsulta de hoy y puesta a punto (fase 4)')
+  r = await pagina(admin, '/admin/puesta-a-punto')
+  ok(r.status === 200 && r.html.includes('Cirugía y rehabilitación') && r.html.includes('Quirófano en la agenda') && r.html.includes('Ejercicios de rehabilitación'), 'Puesta a punto revisa el quirófano y los ejercicios de rehabilitación', r.status)
+  if (mascota) {
+    r = await pagina(med, `/admin/clinica/mascotas/${mascota.id}?ver=hoy`)
+    ok(r.status === 200, 'El expediente abre con ?ver=hoy (Consulta de hoy)', r.status)
+  }
+
   console.log(`\n${total - fallas}/${total} correctas`)
   process.exit(fallas ? 1 : 0)
 }

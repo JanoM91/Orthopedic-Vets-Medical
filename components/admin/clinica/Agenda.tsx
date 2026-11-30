@@ -484,7 +484,8 @@ export function DetalleCita({ cita, catalogo, onCambio, compacto }: { cita: Cita
   }
   const puede = cat.permisos.agenda
   const verNotas = cat.permisos.verExpediente
-  const hrefNota = `${base}/mascotas/${cita.mascota.id}?ver=notas`
+  /* Quien escribe el expediente abre la «Consulta de hoy» (UX del médico, fase 4); los demás, las notas. */
+  const hrefNota = `${base}/mascotas/${cita.mascota.id}?ver=${cat.permisos.escribirExpediente ? 'hoy' : 'notas'}`
   const hrefCobro = cita.cargoFinanzas ? `${base.replace(/\/clinica$/, '')}/finanzas/operacion/${cita.cargoFinanzas}` : null
   const irANota = () => {
     /* En el expediente de la misma mascota, la pestaña se lee al cargar: recarga en vez de navegar en el cliente. */

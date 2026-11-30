@@ -15,6 +15,7 @@ import { mensajes } from '../../../lib/whatsapp'
 import { EsteticaExpediente } from './Estetica'
 import { PaquetesMascota } from './Paquetes'
 import { CirugiaMascota } from './Cirugia'
+import { ConsultaHoy } from './ConsultaHoy'
 import {
   api, Avatar, Aviso, Boton, BotonWhatsApp, Campo, Confirmar, ErrorForm, ESPECIE_LABEL, ESTERIL_LABEL, etiquetaDe, fecha, hoyISO, Icono, InputFecha, Modal, momento, Pastilla, SEXO_LABEL, telefonoBonito,
   TIPO_CARTILLA_LABEL, useCarga, useClinica,
@@ -308,8 +309,16 @@ export function FormularioMascota({ existente, clienteInicial, onGuardado, onCan
 
 /* ═══════════════════════════ expediente ═══════════════════════════ */
 
-type Pestana = 'resumen' | 'cartilla' | 'pesos' | 'notas' | 'recetas' | 'documentos' | 'citas' | 'paquetes' | 'cirugia'
-const PESTANAS: Pestana[] = ['resumen', 'cartilla', 'pesos', 'notas', 'recetas', 'documentos', 'citas', 'paquetes', 'cirugia']
+type Pestana = 'hoy' | 'resumen' | 'cartilla' | 'pesos' | 'notas' | 'recetas' | 'documentos' | 'citas' | 'paquetes' | 'cirugia'
+const PESTANAS: Pestana[] = ['hoy', 'resumen', 'cartilla', 'pesos', 'notas', 'recetas', 'documentos', 'citas', 'paquetes', 'cirugia']
+/**
+ * Expediente en 4 grupos (UX del médico, fase 4): Consulta de hoy (quien
+ * escribe el expediente), Historia (resumen, notas, peso, recetas, citas,
+ * paquetes y cirugía), Cartilla y Documentos. Los valores de `?ver=` de
+ * siempre siguen sirviendo: cada uno cae en su grupo.
+ */
+type Grupo = 'hoy' | 'historia' | 'cartilla' | 'documentos'
+const grupoDe = (t: Pestana): Grupo => (t === 'hoy' || t === 'cartilla' || t === 'documentos' ? t : 'historia')
 
 /**
  * Foto de la mascota en el expediente (nov-2026): la misma que ve el tutor en
@@ -388,7 +397,6 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
   /* La pestaña vive en la URL (?ver=): el clic la cambia sin recargar (history.pushState, que Next sincroniza con useSearchParams), y «Atrás» regresa a la anterior. */
   const sp = useSearchParams()
   const ver = sp?.get('ver') ?? pestana
-  const tab: Pestana = (PESTANAS.includes(ver as Pestana) ? ver : 'resumen') as Pestana
   const irA = (k: Pestana) => {
     const q = new URLSearchParams(window.location.search)
     q.set('ver', k)
@@ -399,9 +407,14 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
   const [notaNueva, setNotaNueva] = useState(0)
   const citas = useCarga(() => (p.agenda ? api.get<CitaVista[]>(`mascotas/${id}/citas`) : Promise.resolve([] as CitaVista[])), [id, p.agenda])
 
-  if (error) return <Aviso tono="malo">{error}</Aviso>
-  if (cargando || !datos) return <p className="fz-tenue">Cargando…</p>
+  if (error && !datos) return <Aviso tono="malo">{error}</Aviso>
+  /* Solo la primera carga muestra «Cargando…»: al recargar se queda la pantalla (la nota de la consulta no se desmonta). */
+  if (!datos) return <p className="fz-tenue">{cargando ? 'Cargando…' : error}</p>
   const m = datos.mascota
+  const conConsulta = datos.notas !== null && p.escribirExpediente
+  const pedida = PESTANAS.includes(ver as Pestana) ? (ver as Pestana) : null
+  const tab: Pestana = pedida && (pedida !== 'hoy' || conConsulta) ? pedida : conConsulta ? 'hoy' : 'resumen'
+  const grupo = grupoDe(tab)
   if (editando)
     return (
       <FormularioMascota
@@ -424,13 +437,17 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
   const enCurso = (citas.datos ?? []).find((c) => c.dia === hoy && ['llegada', 'atencion'].includes(c.estado)) ?? null
   const hrefCita = `${base}/agenda?mascota=${m.id}&nueva=1`
   const tutorPrincipal = m.tutores.find((x) => x.principal) ?? m.tutores[0]
-  const pestanas: [Pestana, string, number | null][] = [
+  const grupos: [Grupo, Pestana, string, number | null][] = [
+    ...(conConsulta ? ([['hoy', 'hoy', 'Consulta de hoy', null]] as [Grupo, Pestana, string, number | null][]) : []),
+    ['historia', 'resumen', 'Historia', null],
+    ['cartilla', 'cartilla', 'Cartilla', datos.cartilla.length],
+    ['documentos', 'documentos', 'Documentos', datos.documentos.length],
+  ]
+  const historia: [Pestana, string, number | null][] = [
     ['resumen', 'Resumen', null],
-    ['cartilla', 'Cartilla', datos.cartilla.length],
-    ['pesos', 'Peso', datos.pesos.length],
     ['notas', 'Notas clínicas', datos.notas ? datos.notas.length : null],
+    ['pesos', 'Peso', datos.pesos.length],
     ...(datos.notas ? ([['recetas', 'Recetas', null]] as [Pestana, string, number | null][]) : []),
-    ['documentos', 'Documentos', datos.documentos.length],
     ...(p.agenda ? ([['citas', 'Citas', null], ['paquetes', 'Paquetes', null]] as [Pestana, string, number | null][]) : []),
     ...(p.verExpediente || p.agenda ? ([['cirugia', 'Cirugía', null]] as [Pestana, string, number | null][]) : []),
   ]
@@ -468,7 +485,7 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
         {/* Acciones de la cabecera (Versión A, fase 5): lo que se hace con el paciente enfrente. */}
         <div className="cl-exp-acciones">
           {tutorPrincipal && <BotonWhatsApp telefono={tutorPrincipal.telefono} mensaje={mensajes.mascota(tutorPrincipal.nombre.split(' ')[0], m.nombre, site.brand.name)} etiqueta="WhatsApp" />}
-          {datos.notas && p.escribirExpediente && (
+          {datos.notas && p.escribirExpediente && tab !== 'hoy' && (
             <Boton onClick={() => irA('recetas')}>
               <Icono n="archivo" chico /> Receta
             </Boton>
@@ -479,10 +496,11 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
             </Link>
           )}
           {p.editarPacientes && <Boton onClick={() => setEditando(true)}>Editar datos</Boton>}
-          {datos.notas && p.escribirExpediente && (
+          {datos.notas && p.escribirExpediente && tab !== 'hoy' && (
             <Boton
               tono="navy"
               onClick={() => {
+                if (conConsulta) return irA('hoy')
                 setNotaNueva((n) => n + 1)
                 irA('notas')
               }}
@@ -516,14 +534,29 @@ export function Expediente({ id, pestana }: { id: number; pestana: string | null
         </div>
       )}
 
-      <nav className="fz-subnav" aria-label="Secciones del expediente" style={{ margin: 0 }}>
-        {pestanas.map(([k, l, n]) => (
-          <a key={k} href={`?ver=${k}`} className={tab === k ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={(e) => { e.preventDefault(); irA(k) }}>
+      <nav className="fz-subnav cl-exp-grupos" aria-label="Secciones del expediente" style={{ margin: 0 }}>
+        {grupos.map(([g, k, l, n]) => (
+          <a key={g} href={`?ver=${k}`} className={grupo === g ? 'is-on' : ''} aria-current={grupo === g ? 'page' : undefined} onClick={(e) => { e.preventDefault(); irA(k) }}>
             {l}
             {n != null ? <span className="fz-tenue">&nbsp;{n}</span> : ''}
           </a>
         ))}
       </nav>
+      {grupo === 'historia' && (
+        <nav className="cl-exp-sub" aria-label="Historia">
+          {historia.map(([k, l, n]) => (
+            <a key={k} href={`?ver=${k}`} className={tab === k ? 'is-on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={(e) => { e.preventDefault(); irA(k) }}>
+              {l}
+              {n != null ? <span className="fz-tenue">&nbsp;{n}</span> : ''}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {tab === 'hoy' && datos.notas && (citas.datos || !p.agenda) && (
+        <ConsultaHoy m={m} notas={datos.notas} cartilla={datos.cartilla} pesos={datos.pesos} vencidas={vencidas} citas={citas.datos ?? []} irA={(k) => irA(k as Pestana)} onNotaFirmada={recargar} onCita={citas.recargar} />
+      )}
+      {tab === 'hoy' && p.agenda && !citas.datos && <p className="fz-tenue">Cargando…</p>}
 
       {tab === 'resumen' && (
         <div className="fz-stack">

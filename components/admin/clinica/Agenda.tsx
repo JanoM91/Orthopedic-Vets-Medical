@@ -112,12 +112,13 @@ export function acomodar(citas: CitaVista[], de: number, intervalo: number, alto
 
 /* ───────────────────────────── pantalla ───────────────────────────── */
 
-export default function Agenda({ diaInicial, mascotaInicial, nuevaInicial = false, horaInicial = null, recursoInicial = null, presupuestoInicial = null, servicioInicial = null }: { diaInicial: string | null; mascotaInicial: number | null; nuevaInicial?: boolean; horaInicial?: string | null; recursoInicial?: number | null; presupuestoInicial?: number | null; servicioInicial?: number | null }) {
+export default function Agenda({ diaInicial, mascotaInicial, nuevaInicial = false, horaInicial = null, recursoInicial = null, presupuestoInicial = null, servicioInicial = null, citaInicial = null }: { diaInicial: string | null; mascotaInicial: number | null; nuevaInicial?: boolean; horaInicial?: string | null; recursoInicial?: number | null; presupuestoInicial?: number | null; servicioInicial?: number | null; citaInicial?: number | null }) {
   const { catalogo: cat, base } = useClinica()
   const [dia, setDia] = useState(diaInicial && /^\d{4}-\d{2}-\d{2}$/.test(diaInicial) ? diaInicial : hoyISO())
   const agenda = useCarga(() => api.get<{ dia: string; citas: CitaVista[]; porConfirmar: CitaVista[]; abierto: boolean; de: string; a: string }>('agenda', { dia }), [dia])
   const catalogoAgenda = useCarga(() => api.get<Catalogo>('agenda/catalogo'), [])
-  const [sel, setSel] = useState<number | null>(null)
+  /* «Mi día» abre la agenda con una cita ya elegida (?cita=). */
+  const [sel, setSel] = useState<number | null>(citaInicial)
   const [nueva, setNueva] = useState<Preparada | null>(Boolean(mascotaInicial) || nuevaInicial ? { hora: esHora(horaInicial) ? horaInicial : null, recurso: recursoInicial } : null)
   const [msg, setMsg] = useState<string | null>(null)
   const ahora = useAhora()

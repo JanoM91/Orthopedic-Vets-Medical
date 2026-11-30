@@ -24,6 +24,8 @@ import { AgendaDeHoy, type FilaAgenda } from './TableroAgenda'
 import { COOKIE_MODO, estadoModo } from '../../lib/modoPanel'
 import { PERIODOS, resumenNegocio, type Periodo } from '../../lib/negocio'
 import Negocio from './Negocio'
+import MiDia from './MiDia'
+import { miDia } from '../../lib/clinica/miDia'
 import SelectorModo from './SelectorModo'
 
 /**
@@ -91,6 +93,30 @@ export default async function Tablero({ initPageResult, searchParams }: AdminVie
     )
   }
   const enConsulta = modo === 'consulta'
+  /* Modo Consulta (UX del médico, fase 2): «Mi día». Si falla, cae al «Hoy» de siempre. */
+  if (enConsulta) {
+    const ctx = await contextoClinica(req)
+    const conEst = modulos.clinica && modulos.estetica && p.clinica.estetica
+    const conAg = modulos.clinica && p.clinica.agenda
+    const [d, est, pap, sol] = ctx
+      ? await Promise.all([
+          intentar(() => miDia(ctx)),
+          conEst ? intentar(() => tableroEstetica(ctx, ctx.hoy)) : null,
+          p.gestionarUsuarios ? intentar(() => puestaAPunto(req.payload, modulos, rutaAdmin)) : null,
+          conAg ? intentar(() => solicitudesNuevas(req.payload)) : null,
+        ])
+      : [null, null, null, null]
+    if (d?.ok) {
+      const t = est?.ok ? est.datos.tarjetas : null
+      const estetica = est?.ok && t ? { marca: est.datos.marca, activas: t.filter((x) => x.etapa !== 'entregada').length, listas: t.filter((x) => x.etapa === 'lista').length, total: t.length } : null
+      const puesta = pap?.ok && pap.datos.pendientes > 0 ? { listos: pap.datos.listos, total: pap.datos.total } : null
+      return (
+        <Gutter>
+          <MiDia d={d.datos} base={`${rutaAdmin}/clinica`} nombre={nombre0} saludo={saludoSegunHora(new Date())} modos={conSelector} conAgenda={modulos.clinica && p.clinica.agenda} rutaAdmin={rutaAdmin} estetica={estetica} puesta={puesta} admin={p.gestionarUsuarios} solicitudes={sol?.ok ? sol.datos : 0} />
+        </Gutter>
+      )
+    }
+  }
   if (esSoloCaptura(p) && !enConsulta) redirect(`${rutaAdmin}/finanzas`)
   if (!p.panel && !usaFinanzas(p) && conFarmaciaRol && !modo) redirect(`${rutaAdmin}/farmacia`)
 

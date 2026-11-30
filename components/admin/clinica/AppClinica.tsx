@@ -12,6 +12,7 @@
  *   importar                importación de archivo
  *   agenda?dia=&mascota=    agenda del día; con mascota abre «nueva cita» para ella
  *   agenda?nueva=1          abre «nueva cita» sin mascota (acción rápida del tablero «Hoy»)
+ *   agenda?dia=&cita=       agenda del día con esa cita abierta (desde «Mi día»)
  *   agenda?…&hora=&recurso= «nueva cita» con hora y espacio ya puestos
  *   agenda?mascota=&nueva=1&presupuesto=   «nueva cita» de la cirugía de un presupuesto aceptado
  *   cirugia/:id             hoja quirúrgica y de anestesia
@@ -89,7 +90,7 @@ export default function AppClinica({ catalogo: inicial, ruta, query, rutaAdmin, 
   else if (seccion === 'cirugia' && numero(id)) pantalla = p.verExpediente ? <HojaQuirurgica key={id} id={numero(id)!} /> : <Aviso>Tu rol no incluye el expediente.</Aviso>
   else if (seccion === 'importar') pantalla = p.importar ? <Importar /> : <Aviso>Tu rol no incluye importar archivos.</Aviso>
   else if (seccion === 'estetica') pantalla = catalogo.estetica?.activa && p.estetica ? <Estetica diaInicial={query.dia ?? null} /> : <Aviso>{catalogo.estetica?.activa ? 'Tu rol no incluye la estética.' : 'El módulo de Estética está apagado (Sistema → Instalación: módulos).'}</Aviso>
-  else if (seccion === 'agenda') pantalla = p.agenda ? <Agenda diaInicial={query.dia ?? null} mascotaInicial={numero(query.mascota)} nuevaInicial={query.nueva === '1'} horaInicial={query.hora ?? null} recursoInicial={numero(query.recurso)} presupuestoInicial={numero(query.presupuesto)} servicioInicial={numero(query.servicio)} /> : <Aviso>Tu rol no incluye la agenda.</Aviso>
+  else if (seccion === 'agenda') pantalla = p.agenda ? <Agenda diaInicial={query.dia ?? null} mascotaInicial={numero(query.mascota)} nuevaInicial={query.nueva === '1'} horaInicial={query.hora ?? null} recursoInicial={numero(query.recurso)} presupuestoInicial={numero(query.presupuesto)} servicioInicial={numero(query.servicio)} citaInicial={numero(query.cita)} /> : <Aviso>Tu rol no incluye la agenda.</Aviso>
   else
     pantalla = (
       <Aviso tono="aviso">

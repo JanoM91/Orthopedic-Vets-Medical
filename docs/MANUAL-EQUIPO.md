@@ -168,3 +168,9 @@ Un paquete se cobra una vez y se va usando (por ejemplo, 10 sesiones de rehabili
 - Los catálogos (servicios, productos, usuarios, etc.) están en **Configuración**, al final del menú.
 - Para un socio: en Sistema → Roles usa el rol **Socio** (si tu instalación ya tenía roles, créalo con: Finanzas «ver todos» y saldos/utilidad sin registrar; Farmacia «reportes» y «ver costos»; sin Clínica).
 
+## Mi día (modo Consulta)
+
+- Tus citas de hoy por hora, cada una con **un** botón: «Abrir consulta» cuando ya llegó, «Registrar sesión» si es rehabilitación, «Abrir hoja quirúrgica» o «Ver caso» si es cirugía, «Ver cita» si aún no llega.
+- **Para tu firma**: notas sin firmar, presupuestos en borrador, hojas quirúrgicas sin cerrar y partes del día que faltan a los tutores de internados.
+- **Internados**: quién está, en qué jaula y si hay tomas atrasadas; «Pasar ronda» abre el hospital.
+

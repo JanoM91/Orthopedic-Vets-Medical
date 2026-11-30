@@ -65,7 +65,7 @@ export async function miDia(ctx: Ctx): Promise<MiDia> {
     if (tipo === 'rehabilitacion' && plan && (presente || c.estado === 'finalizada')) accion = { texto: c.estado === 'finalizada' ? 'Ver plan' : 'Registrar sesión', ruta: `rehabilitacion/${plan.id}?cita=${c.id}` }
     else if (tipo === 'cirugia') accion = { texto: presente ? 'Abrir hoja quirúrgica' : 'Ver caso', ruta: presente ? `agenda?dia=${hoy}&cita=${c.id}` : `mascotas/${c.mascota.id}?ver=cirugia` }
     else if (tipo === 'estetica') accion = { texto: 'Ver en estética', ruta: 'estetica' }
-    else if (presente) accion = { texto: 'Abrir consulta', ruta: `mascotas/${c.mascota.id}?ver=notas` }
+    else if (presente) accion = { texto: 'Abrir consulta', ruta: `mascotas/${c.mascota.id}?ver=${p.escribirExpediente ? 'hoy' : 'notas'}` }
     else if (c.estado === 'finalizada') accion = p.verExpediente ? { texto: 'Ver expediente', ruta: `mascotas/${c.mascota.id}` } : null
     else accion = { texto: 'Ver cita', ruta: `agenda?dia=${hoy}&cita=${c.id}` }
     return {

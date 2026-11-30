@@ -140,6 +140,35 @@ export async function puestaAPunto(payload: Payload, modulos: Modulos, rutaAdmin
     })
   }
 
+  /* ───────── 4b · Cirugía y rehabilitación (ruta ortopédica) ───────── */
+  if (modulos.clinica) {
+    const [quirofanos, nEjercicios] = await Promise.all([
+      payload.find({ collection: 'recursos', depth: 0, pagination: false, overrideAccess: true, where: { tipo: { equals: 'quirofano' } } }).then((r) => r.docs).catch(() => [] as { id: number; activo?: boolean | null }[]),
+      contar(payload, 'reh-ejercicios', { activo: { equals: true } }),
+    ])
+    const activos = quirofanos.filter((q) => q.activo).map((q) => q.id)
+    const enQuirofano = activos.length ? await contar(payload, 'servicios', { and: [{ activo: { equals: true } }, { recursoPorDefecto: { in: activos } }] }) : 0
+    secciones.push({
+      clave: 'cirugia',
+      titulo: 'Cirugía y rehabilitación',
+      pasos: [
+        paso(
+          'quirofano',
+          'Quirófano en la agenda',
+          activos.length > 0 && enQuirofano > 0,
+          {
+            ok: `${plural(enQuirofano, 'servicio ocupa', 'servicios ocupan')} el quirófano: una cirugía no bloquea el consultorio.`,
+            no: !quirofanos.length ? 'Opcional: crea el recurso «Quirófano» (tipo quirófano) si operas en la clínica.' : !activos.length ? 'El quirófano está apagado: enciéndelo en Recursos y ponlo como espacio de tus servicios de cirugía.' : 'El quirófano está encendido, pero ningún servicio lo usa: ponlo como espacio de tus servicios de cirugía.',
+          },
+          `${a}/collections/${activos.length ? 'servicios' : 'recursos'}`,
+          activos.length ? 'Ver servicios' : 'Ver recursos',
+          'revisa',
+        ),
+        paso('ejercicios', 'Ejercicios de rehabilitación', nEjercicios > 0, { ok: `${plural(nEjercicios, 'ejercicio disponible', 'ejercicios disponibles')} para los planes.`, no: 'No vienen ejemplos: captura los ejercicios de la clínica (cómo se hace, foto y video opcionales) antes de armar planes.' }, `${a}/collections/reh-ejercicios`, 'Ver ejercicios', 'revisa'),
+      ],
+    })
+  }
+
   /* ───────── 5 · Estética ───────── */
   if (modulos.clinica && modulos.estetica) {
     const [est, nServEst, nServEstSinPrecio, nAdicionales] = await Promise.all([
